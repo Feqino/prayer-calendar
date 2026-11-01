@@ -90,18 +90,18 @@
     "leadMinutes": 30,
     "durationMinutes": 90,
     "reminderMinutes": 0,
+    "showAs": "busy",
     "timeMode": "dhuhr",
     "fixedTime": "13:00",
     "offsetMinutesFromDhuhr": 30,
-    "notes": "",
-    "showAs": "busy"
+    "notes": ""
   },
   "sleep": {
-    "enabled": false,
+    "enabled": true,
     "label": "Sleep",
     "emoji": "😴",
-    "afterIshaMinutes": 120,
-    "beforeFajrMinutes": 30,
+    "afterIshaMinutes": 60,
+    "beforeFajrMinutes": 90,
     "reminderMinutes": 0,
     "showAs": "busy",
     "notes": ""
