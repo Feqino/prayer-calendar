@@ -12,7 +12,7 @@ import express from 'express';
 import { timingSafeEqual } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { computeSchedule, METHODS } from './prayers.js';
+import { computeSchedule, feedSchedule, METHODS } from './prayers.js';
 import { buildICS } from './ics.js';
 import { sanitizeConfig } from './config.js';
 import { readConfig, writeConfig, storageMode } from './store.js';
@@ -58,7 +58,7 @@ async function requireAuth(req, res, next) {
 app.get('/prayers.ics', async (req, res) => {
   try {
     const config = await readConfig();
-    const ics = buildICS(computeSchedule(config), config, { baseUrl: baseUrl(req) });
+    const ics = buildICS(feedSchedule(config), config, { baseUrl: baseUrl(req) });
     res.set('Content-Type', 'text/calendar; charset=utf-8');
     res.set('Content-Disposition', 'inline; filename="prayers.ics"');
     res.set('Cache-Control', 'public, max-age=900');

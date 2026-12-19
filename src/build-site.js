@@ -7,13 +7,13 @@
 
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { DateTime } from 'luxon';
-import { computeSchedule } from './prayers.js';
+import { computeSchedule, feedSchedule } from './prayers.js';
 import { buildICS } from './ics.js';
 import { loadConfig } from './config.js';
 
 const config = loadConfig();
 const days = computeSchedule(config);
-const ics = buildICS(days, config, { baseUrl: process.env.PUBLIC_URL });
+const ics = buildICS(feedSchedule(config), config, { baseUrl: process.env.PUBLIC_URL });
 
 const outDir = process.env.OUT_DIR || 'dist';
 mkdirSync(outDir, { recursive: true });

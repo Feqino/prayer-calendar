@@ -6,7 +6,8 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import vm from 'node:vm';
-import { computeSchedule } from '../src/prayers.js';
+import { Settings } from 'luxon';
+import { feedSchedule } from '../src/prayers.js';
 import { buildICS } from '../src/ics.js';
 import { loadConfig } from '../src/config.js';
 
@@ -14,7 +15,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const source = readFileSync(join(__dirname, 'PrayerSync.gs'), 'utf8');
 
 const config = loadConfig();
-const baseIcs = buildICS(computeSchedule(config), config, { baseUrl: 'https://example.test' });
+const baseIcs = buildICS(feedSchedule(config), config, { baseUrl: 'https://example.test' });
 
 // ---- fakes ---------------------------------------------------------------------
 function makeWorld({ failInsertAfter = Infinity } = {}) {
@@ -161,6 +162,24 @@ check(w2.store.size === upcoming.length, 'duplicate removed');
 console.log('\n7. removeAll');
 w.run('removeAll');
 check(w.store.size === 0 && w.triggers.length === 0, `everything removed, trigger off: "${lastLog(w)}"`);
+
+console.log('\n8. Sleep in progress after midnight');
+const sleepConfig = { ...config, sleep: { ...config.sleep, enabled: true } };
+const night = feedSchedule(sleepConfig).flatMap((d) => d.events).find((e) => e.key === 'sleep' && e.start > now);
+const w3 = makeWorld();
+const syncAt = (t) => {
+  Settings.now = () => t;
+  w3.context.fakeNow = t;
+  vm.runInContext('Date.now = () => fakeNow', w3.context);
+  w3.feed = buildICS(feedSchedule(sleepConfig), sleepConfig);
+  w3.run('sync');
+  Settings.now = () => Date.now();
+};
+const hasNight = () => [...w3.store.values()].some((e) => e.start.dateTime === night.start.toISOString());
+syncAt(night.start - 3600e3);
+check(hasNight(), 'sleep block created before it starts');
+syncAt(night.end - 60e3); // a minute before waking: the calendar day has changed
+check(hasNight(), 'still there after midnight');
 
 console.log(failures ? `\n${failures} check(s) FAILED` : '\nAll sync checks passed');
 if (failures) process.exitCode = 1;

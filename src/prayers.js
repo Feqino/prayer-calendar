@@ -143,6 +143,7 @@ function makeSleepEvent(sleep, isha, nextFajr, feed, tz) {
   };
 }
 
+// Starts today unless `from` (in days) says otherwise.
 // Returns an array of days: { dateKey, dateLabel, isFriday, events: [...] }
 export function computeSchedule(config, opts = {}) {
   const { location, calculation, feed, prayers, jumuah } = config;
@@ -152,7 +153,7 @@ export function computeSchedule(config, opts = {}) {
   const params = buildParams(calculation);
 
   const days = [];
-  const startLocal = DateTime.now().setZone(tz).startOf('day');
+  const startLocal = DateTime.now().setZone(tz).startOf('day').plus({ days: opts.from ?? 0 });
 
   // adhan reads Y/M/D through local getters; building the Date from these
   // numbers keeps the calendar day independent of the server's own timezone.
@@ -207,3 +208,7 @@ export function computeSchedule(config, opts = {}) {
 
   return days;
 }
+
+// What the feed publishes. It starts yesterday: last night's sleep is still
+// running after midnight, and the sync deletes unfinished events missing here.
+export const feedSchedule = (config) => computeSchedule(config, { from: -1, days: config.feed.daysAhead + 1 });
