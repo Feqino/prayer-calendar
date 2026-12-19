@@ -97,7 +97,7 @@
     "notes": ""
   },
   "sleep": {
-    "enabled": true,
+    "enabled": false,
     "label": "Sleep",
     "emoji": "😴",
     "afterIshaMinutes": 60,
